@@ -2,10 +2,13 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/mail.php';
 require_login();
 
+$user = current_user();
 $userId = current_user_id();
 $pdo = get_db();
+check_and_send_warranty_alerts($pdo, $userId, $user['email'] ?? '');
 $errorMsg = '';
 $successMsg = '';
 
@@ -126,6 +129,10 @@ require __DIR__ . '/header.php';
                 </div>
 
                 <div class="mt-2 flex items-center justify-end gap-2 border-t border-border pt-3">
+                    <a href="warranty_view.php?id=<?= (int)$w['id'] ?>"
+                       class="rounded-lg bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary hover:text-white">
+                        View
+                    </a>
                     <a href="warranty_edit.php?id=<?= (int)$w['id'] ?>"
                        class="rounded-lg border border-border bg-surface-muted px-3 py-1.5 text-xs font-medium text-text transition hover:bg-slate-200">
                         Edit

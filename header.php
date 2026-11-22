@@ -15,7 +15,7 @@ $loggedIn = function_exists('is_logged_in') && is_logged_in();
 <body class="min-h-screen flex flex-col bg-bg text-text">
     <header class="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur shadow-xs">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-            <a href="index.php" class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-text">
+            <a href="<?= $loggedIn ? 'home.php' : 'index.php' ?>" class="flex items-center gap-2.5 text-lg font-bold tracking-tight text-text">
                 <img src="assets/images/logo.png" alt="Invoice Manager" class="h-12 w-12 rounded-lg object-contain">
                 <span>Invoice Manager</span>
             </a>
@@ -24,10 +24,11 @@ $loggedIn = function_exists('is_logged_in') && is_logged_in();
                 <?php if ($loggedIn): ?>
                     <?php
                     $navItems = [
-                        'index.php'      => 'Home',
+                        'home.php'       => 'Home',
                         'stores.php'     => 'Stores',
                         'invoices.php'   => 'Invoices',
                         'warranties.php' => 'Warranties',
+                        'expenses.php'   => 'Expenses',
                         'profile.php'    => 'Profile',
                     ];
                     foreach ($navItems as $file => $label):

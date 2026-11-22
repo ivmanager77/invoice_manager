@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             session_regenerate_id(true);
             $_SESSION['user_id'] = (int)$pdo->lastInsertId();
-            header('Location: index.php');
+            header('Location: home.php');
             exit;
         }
     }

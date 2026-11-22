@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             session_regenerate_id(true);
             $_SESSION['user_id'] = (int)$user['id'];
-            header('Location: index.php');
+            header('Location: home.php');
             exit;
         }
     }
@@ -55,7 +55,10 @@ require __DIR__ . '/header.php';
         </div>
 
         <div>
-            <label for="password" class="mb-1 block text-sm font-medium text-slate-700">Password</label>
+            <div class="mb-1 flex items-center justify-between">
+                <label for="password" class="block text-sm font-medium text-slate-700">Password</label>
+                <a href="forgot_password.php" class="text-xs font-medium text-primary hover:underline">Forgot Password?</a>
+            </div>
             <input type="password" id="password" name="password" autocomplete="new-password" required
                    class="w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-text focus:border-primary focus:outline-none focus:ring-2 focus:ring-blue-600/20">
         </div>

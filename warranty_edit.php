@@ -55,13 +55,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($startDate === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $startDate)) {
         $errors[] = 'A valid start date is required.';
     }
-    if ($duration < 1 || $duration > 1200) {
-        $errors[] = 'Duration must be between 1 and 1200 months.';
+    if ($duration < 2 || $duration > 36500) {
+        $errors[] = 'Duration must be at least 2 days.';
     }
 
     if (empty($errors)) {
         $endDate = (new DateTimeImmutable($startDate))
-            ->modify('+' . $duration . ' months')
+            ->modify('+' . $duration . ' days')
             ->format('Y-m-d');
 
         $update = $pdo->prepare(
@@ -137,8 +137,8 @@ require __DIR__ . '/header.php';
                 </div>
 
                 <div>
-                    <label for="duration" class="mb-1 block text-sm font-medium text-text">Duration (Months) <span class="text-red-500">*</span></label>
-                    <input type="number" id="duration" name="duration" min="1" max="1200" value="<?= (int)$duration ?>" required
+                    <label for="duration" class="mb-1 block text-sm font-medium text-text">Duration (Days) <span class="text-red-500">*</span></label>
+                    <input type="number" id="duration" name="duration" min="2" max="36500" value="<?= (int)$duration ?>" required
                            class="w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-text focus:border-primary focus:outline-none">
                 </div>
             </div>

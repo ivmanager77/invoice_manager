@@ -44,7 +44,7 @@ function require_login(): void
 function redirect_if_logged_in(): void
 {
     if (is_logged_in()) {
-        header('Location: index.php');
+        header('Location: home.php');
         exit;
     }
 }

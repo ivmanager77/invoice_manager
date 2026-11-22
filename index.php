@@ -2,135 +2,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/auth.php';
-$user = current_user();
+redirect_if_logged_in();
 ?>
-<?php if ($user !== null): ?>
-    <?php
-    $pdo = get_db();
-    $userId = current_user_id();
-
-    $storeCount = (int)$pdo->query("SELECT COUNT(*) FROM stores WHERE user_id = " . (int)$userId)->fetchColumn();
-    $invoiceCount = (int)$pdo->query("SELECT COUNT(*) FROM invoices WHERE user_id = " . (int)$userId)->fetchColumn();
-
-    $today = date('Y-m-d');
-    $soon = date('Y-m-d', strtotime('+30 days'));
-
-    $activeStmt = $pdo->prepare('SELECT COUNT(*) FROM warranties WHERE user_id = :uid AND end_date >= :today');
-    $activeStmt->execute([':uid' => $userId, ':today' => $today]);
-    $activeWarranties = (int)$activeStmt->fetchColumn();
-
-    $soonStmt = $pdo->prepare('SELECT COUNT(*) FROM warranties WHERE user_id = :uid AND end_date >= :today AND end_date <= :soon');
-    $soonStmt->execute([':uid' => $userId, ':today' => $today, ':soon' => $soon]);
-    $expiringSoon = (int)$soonStmt->fetchColumn();
-
-    $pageTitle = 'Home - Invoice Manager';
-    require __DIR__ . '/header.php';
-    ?>
-
-    <section class="mb-8 rounded-2xl border border-border bg-surface p-6 sm:p-8 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-wider text-primary">Personal Invoice &amp; Warranty Hub</p>
-                <h1 class="mt-1 text-2xl sm:text-3xl font-bold text-text">Welcome back, <?= e($user['name']) ?>!</h1>
-                <p class="mt-1 text-sm text-text-muted">Organize your stores, save invoices with QR codes, and never miss a warranty expiration.</p>
-            </div>
-            <div class="flex flex-wrap gap-2.5">
-                <a href="invoice_add.php" class="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover">
-                    + Add Invoice
-                </a>
-                <a href="qr_scan.php" class="rounded-lg border border-border bg-surface-muted px-4 py-2.5 text-sm font-semibold text-text transition hover:bg-slate-200">
-                    Scan QR
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <section class="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <a href="stores.php" class="rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:border-primary/40 hover:shadow-md">
-            <p class="text-xs font-medium uppercase text-text-muted">My Stores</p>
-            <p class="mt-2 text-3xl font-bold text-text"><?= $storeCount ?></p>
-            <p class="mt-1 text-xs text-primary">Manage stores &rarr;</p>
-        </a>
-
-        <a href="invoices.php" class="rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:border-primary/40 hover:shadow-md">
-            <p class="text-xs font-medium uppercase text-text-muted">Saved Invoices</p>
-            <p class="mt-2 text-3xl font-bold text-text"><?= $invoiceCount ?></p>
-            <p class="mt-1 text-xs text-primary">View &amp; filter &rarr;</p>
-        </a>
-
-        <a href="warranties.php" class="rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:border-primary/40 hover:shadow-md">
-            <p class="text-xs font-medium uppercase text-text-muted">Active Warranties</p>
-            <p class="mt-2 text-3xl font-bold text-emerald-600"><?= $activeWarranties ?></p>
-            <p class="mt-1 text-xs text-primary">Track coverage &rarr;</p>
-        </a>
-
-        <a href="warranties.php" class="rounded-2xl border border-border bg-surface p-5 shadow-sm transition hover:border-primary/40 hover:shadow-md">
-            <p class="text-xs font-medium uppercase text-text-muted">Expiring in 30 Days</p>
-            <p class="mt-2 text-3xl font-bold text-amber-600"><?= $expiringSoon ?></p>
-            <p class="mt-1 text-xs text-primary">Check soon &rarr;</p>
-        </a>
-    </section>
-
-    <section class="mb-8">
-        <h2 class="mb-4 text-lg font-bold text-text">How Invoice Manager Works</h2>
-        <div class="grid gap-4 md:grid-cols-3">
-            <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm">
-                <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary-soft text-sm font-bold text-primary">1</span>
-                <h3 class="mt-3 text-base font-semibold text-text">Add Your Stores</h3>
-                <p class="mt-1 text-sm text-text-muted">Save the stores you shop from with their logo, website link, and address.</p>
-            </div>
-
-            <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm">
-                <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary-soft text-sm font-bold text-primary">2</span>
-                <h3 class="mt-3 text-base font-semibold text-text">Upload Invoices &amp; QR</h3>
-                <p class="mt-1 text-sm text-text-muted">Upload a PDF, JPG/PNG image, or record a manual invoice. Every invoice gets a unique QR code.</p>
-            </div>
-
-            <div class="rounded-2xl border border-border bg-surface p-5 shadow-sm">
-                <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary-soft text-sm font-bold text-primary">3</span>
-                <h3 class="mt-3 text-base font-semibold text-text">Track Warranties &amp; Ask AI</h3>
-                <p class="mt-1 text-sm text-text-muted">Link warranties to your invoices, monitor expiration status, and ask the AI Assistant anytime.</p>
-            </div>
-        </div>
-    </section>
-
-    <section class="rounded-2xl border border-border bg-surface p-6 shadow-sm">
-        <h2 class="mb-4 text-lg font-bold text-text">Frequently Asked Questions</h2>
-        <div class="divide-y divide-border">
-            <details class="group py-3" open>
-                <summary class="flex cursor-pointer items-center justify-between text-sm font-semibold text-text">
-                    <span>How do we upload invoices and warranties?</span>
-                    <span class="text-primary transition group-open:rotate-180">&#9662;</span>
-                </summary>
-                <p class="mt-2 text-sm text-text-muted">
-                    Go to <strong>Add Invoice</strong>, select your store, and upload a PDF, JPG/PNG image, or enter it manually. Then go to <strong>Add Warranty</strong>, pick the invoice, and enter the product name, start date, and duration in months.
-                </p>
-            </details>
-
-            <details class="group py-3">
-                <summary class="flex cursor-pointer items-center justify-between text-sm font-semibold text-text">
-                    <span>How does the system read and track warranty status?</span>
-                    <span class="text-primary transition group-open:rotate-180">&#9662;</span>
-                </summary>
-                <p class="mt-2 text-sm text-text-muted">
-                    It automatically calculates the expiration date from your start date and duration, then marks each warranty as <strong>Active</strong>, <strong>Expiring Soon</strong> (within 30 days), or <strong>Expired</strong>.
-                </p>
-            </details>
-
-            <details class="group py-3">
-                <summary class="flex cursor-pointer items-center justify-between text-sm font-semibold text-text">
-                    <span>What makes Invoice Manager different from other apps?</span>
-                    <span class="text-primary transition group-open:rotate-180">&#9662;</span>
-                </summary>
-                <p class="mt-2 text-sm text-text-muted">
-                    It is lightweight, private, and built specifically for personal use—combining store management, instant QR code generation &amp; scanning, warranty tracking, and an AI Chatbot that answers questions directly from your own data.
-                </p>
-            </details>
-        </div>
-    </section>
-
-    <?php require __DIR__ . '/footer.php'; ?>
-<?php else: ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -139,38 +12,96 @@ $user = current_user();
     <title>Welcome to Invoice Manager</title>
     <link rel="stylesheet" href="assets/css/output.css">
 </head>
-<body class="min-h-screen bg-bg text-text flex items-center justify-center p-6">
+<body class="min-h-screen bg-bg text-text flex flex-col">
+    <main class="mx-auto w-full max-w-6xl flex-1 px-6 py-10 space-y-14">
+        <section class="py-8 text-center sm:py-12">
+            <img src="assets/images/logo.png" alt="Invoice Manager" class="mx-auto mb-5 h-25 w-25 rounded-2xl object-contain">
 
-    <main class="w-full max-w-2xl rounded-2xl border border-border bg-surface p-8 text-center shadow-sm sm:p-12">
+            <p class="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-primary">
+                Personal Invoice &amp; Warranty Organizer
+            </p>
 
-        <img src="assets/images/logo.png" alt="Invoice Manager" class="mx-auto mb-6 h-20 w-20 rounded-2xl object-contain">
+            <h1 class="mb-4 text-3xl font-bold tracking-tight text-text sm:text-5xl">
+                Keep Every Invoice &amp; Warranty Organized
+            </h1>
 
-        <p class="mb-3 text-sm font-semibold uppercase tracking-[0.25em] text-primary">
-            Personal Finance Organizer
-        </p>
+            <p class="mx-auto mb-8 max-w-2xl leading-7 text-text-muted">
+                Save your purchase invoices (PDF, images, or manual entries), generate and scan QR codes for instant access, track warranty expiration dates, and ask our built-in AI Chatbot about your records anytime.
+            </p>
 
-        <h1 class="mb-5 text-3xl font-bold tracking-tight text-text sm:text-5xl">
-            Welcome to Invoice Manager
-        </h1>
+            <div class="flex flex-col justify-center gap-3 sm:flex-row">
+                <a href="register.php"
+                   class="rounded-lg bg-primary px-7 py-3 font-semibold text-white transition hover:bg-primary-hover">
+                    Get Started Free
+                </a>
+                <a href="login.php"
+                   class="rounded-lg border border-slate-300 bg-surface px-7 py-3 font-semibold text-slate-700 transition hover:bg-bg">
+                    Sign In
+                </a>
+            </div>
+        </section>
 
-        <p class="mx-auto mb-8 max-w-lg leading-7 text-text-muted">
-            Keep your invoices organized, manage your stores, and track your product warranties in one place.
-        </p>
+        <section>
+            <h2 class="mb-5 text-center text-xl font-bold text-text">How It Works</h2>
+            <div class="grid gap-5 md:grid-cols-3">
+                <div class="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary-soft text-sm font-bold text-primary">1</span>
+                    <h3 class="mt-3 text-base font-semibold text-text">Add Your Stores</h3>
+                    <p class="mt-1.5 text-sm text-text-muted">Save the stores you shop from with their logo, website link, and address.</p>
+                </div>
 
-        <div class="flex flex-col justify-center gap-3 sm:flex-row">
-            <a href="login.php"
-               class="rounded-lg bg-primary px-6 py-3 font-semibold text-white transition hover:bg-primary-hover">
-                Sign In
-            </a>
+                <div class="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary-soft text-sm font-bold text-primary">2</span>
+                    <h3 class="mt-3 text-base font-semibold text-text">Upload Invoices &amp; QR</h3>
+                    <p class="mt-1.5 text-sm text-text-muted">Upload a PDF, JPG/PNG image, or enter a manual invoice. Every invoice gets a unique QR code you can scan anytime.</p>
+                </div>
 
-            <a href="register.php"
-               class="rounded-lg border border-slate-300 bg-surface px-6 py-3 font-semibold text-slate-700 transition hover:bg-bg">
-                Create Account
-            </a>
-        </div>
+                <div class="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary-soft text-sm font-bold text-primary">3</span>
+                    <h3 class="mt-3 text-base font-semibold text-text">Track Warranties &amp; AI Chat</h3>
+                    <p class="mt-1.5 text-sm text-text-muted">Link warranties to your invoices, monitor expiration status, and chat with our AI Assistant to query your data.</p>
+                </div>
+            </div>
+        </section>
 
+        <section class="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+            <h2 class="mb-4 text-lg font-bold text-text">Frequently Asked Questions</h2>
+            <div class="divide-y divide-border">
+                <details class="group py-3" open>
+                    <summary class="flex cursor-pointer items-center justify-between text-sm font-semibold text-text">
+                        <span>How do I upload invoices and warranties?</span>
+                        <span class="text-primary transition group-open:rotate-180">&#9662;</span>
+                    </summary>
+                    <p class="mt-2 text-sm text-text-muted">
+                        After signing in, add your stores, then go to <strong>Add Invoice</strong> to upload a PDF, JPG/PNG image, or manual record. You can then link a warranty directly to any saved invoice.
+                    </p>
+                </details>
+
+                <details class="group py-3">
+                    <summary class="flex cursor-pointer items-center justify-between text-sm font-semibold text-text">
+                        <span>How does warranty tracking work?</span>
+                        <span class="text-primary transition group-open:rotate-180">&#9662;</span>
+                    </summary>
+                    <p class="mt-2 text-sm text-text-muted">
+                        The system automatically calculates the expiration date from your start date and duration, and labels each warranty as <strong>Active</strong>, <strong>Expiring Soon</strong> (within 30 days), or <strong>Expired</strong>.
+                    </p>
+                </details>
+
+                <details class="group py-3">
+                    <summary class="flex cursor-pointer items-center justify-between text-sm font-semibold text-text">
+                        <span>What does the AI Chatbot Assistant do?</span>
+                        <span class="text-primary transition group-open:rotate-180">&#9662;</span>
+                    </summary>
+                    <p class="mt-2 text-sm text-text-muted">
+                        Once logged in, a floating AI Assistant appears at the bottom-right of every page. You can ask it in Arabic or English about your stores, recent invoices, or upcoming warranty expirations.
+                    </p>
+                </details>
+            </div>
+        </section>
     </main>
 
+    <footer class="border-t border-border bg-surface px-6 py-5 text-center text-xs text-text-muted">
+        Invoice Manager &copy; <?= date('Y') ?>
+    </footer>
 </body>
 </html>
-<?php endif; ?>
