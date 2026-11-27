@@ -4,7 +4,7 @@ declare(strict_types=1);
 define('MAIL_HOST', 'smtp.gmail.com');
 define('MAIL_PORT', 587);
 define('MAIL_USER', 'amjad4send@gmail.com');
-define('MAIL_PASS', 'pnxe zqje syrs upth');
+define('MAIL_PASS', 'fciu mddy puqt opio');
 define('MAIL_FROM_NAME', 'Invoice Mananger');
 
 /**
